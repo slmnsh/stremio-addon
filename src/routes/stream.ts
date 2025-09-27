@@ -1,6 +1,5 @@
 import { Hono, type TypedResponse } from "hono";
 import getImdb from "../libs/imdb";
-import get1337x from "../libs/1337x";
 import getPirateBay from "../libs/thePiratesBay";
 import getYts from "../libs/yts";
 import type { StreamObject } from "../types/stream";
@@ -48,7 +47,7 @@ streamRoute.get(
       streams: list.map((l) => ({
         infoHash: l.infoHash!,
         name: l.quality + (l.isHDR ? " HDR" : ""),
-        description: `${l.provider}${l.seeders ? `\r\n🌱: ${l.seeders}` : ""}\r\n${xbytes(l.size ?? 0)}`,
+        description: `${l.provider}${l.seeders ? `\r\n🌱: ${l.seeders}` : ""}${l.leechers ? ` 🪱: ${l.leechers}` : ""}\r\n${xbytes(l.size ?? 0)}`,
         behaviorHints: {
           filename: l.name,
           videoSize: l.size,
@@ -107,7 +106,7 @@ streamRoute.get(
       streams: list.map((l) => ({
         infoHash: l.infoHash!,
         name: l.quality + (l.isHDR ? " HDR" : ""),
-        description: `${l.provider}${l.seeders ? `\r\n🌱: ${l.seeders}` : ""}\r\n${xbytes(l.size ?? 0)}`,
+        description: `${l.provider}${l.seeders ? `\r\n🌱: ${l.seeders}` : ""}${l.leechers ? ` 🪱: ${l.leechers}` : ""}\r\n${xbytes(l.size ?? 0)}`,
         behaviorHints: {
           filename: l.name,
           videoSize: l.size,
