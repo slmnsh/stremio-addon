@@ -22,7 +22,7 @@ type Response = {
 export default async function getPirateBay(args: Args) {
   startTime(getContext(), "PirateBay", "Torrents from The Pirate Bay");
   let url = "https://apibay.org/q.php";
-  let q = `${args.title}+`;
+  let q = `${args.title.replaceAll("-", "+")}+`;
 
   if (args.type === "tvSeries") {
     q += `${formatSeasonEpisode(args.season, args.episode).join("")}`;

@@ -14,10 +14,8 @@ streamRoute.get(
   "/movie/:resource",
   async (c): Promise<TypedResponse<{ streams: StreamObject[] }>> => {
     const { resource: imdb } = c.req.param();
-    const { errors, data } = await getImdb(imdb.replace(".json", ""));
-    if (errors) {
-      return c.json(errors as any);
-    }
+    const data  = await getImdb(imdb.replace(".json", ""));
+    console.log({ data })
     const [_1337x, piratesBay, yts] = await Promise.all([
       // get1337x({
       //   title: data.title.primary_title,
@@ -27,14 +25,14 @@ streamRoute.get(
       // }),
       Promise.resolve([] as any[]),
       getPirateBay({
-        title: data.title.primary_title,
-        year: data.title.start_year,
+        title: data.primaryTitle,
+        year: data.startYear,
         quality: ["2160p", "1080p"],
         type: "movie",
       }),
       getYts({
-        title: data.title.primary_title,
-        year: data.title.start_year,
+        title: data.primaryTitle,
+        year: data.startYear,
         quality: ["2160p", "1080p"],
         type: "movie",
       }),
@@ -64,10 +62,7 @@ streamRoute.get(
   async (c): Promise<TypedResponse<{ streams: StreamObject[] }>> => {
     const { resource } = c.req.param();
     let [imdb, season, episode] = resource.split(":");
-    const { errors, data } = await getImdb(imdb);
-    if (errors) {
-      return c.json(errors as any);
-    }
+    const data = await getImdb(imdb);
     episode = episode.replace(".json", "");
 
     const [_1337x, piratesBay, eztv] = await Promise.all([
@@ -81,16 +76,16 @@ streamRoute.get(
       // }),
       Promise.resolve([] as any[]),
       getPirateBay({
-        title: data.title.primary_title,
-        year: data.title.start_year,
+        title: data.primaryTitle,
+        year: data.startYear,
         quality: ["2160p", "1080p"],
         type: "tvSeries",
         season,
         episode,
       }),
       getEZTV({
-        title: data.title.primary_title,
-        year: data.title.start_year,
+        title: data.primaryTitle,
+        year: data.startYear,
         quality: ["2160p", "1080p"],
         type: "tvSeries",
         season,

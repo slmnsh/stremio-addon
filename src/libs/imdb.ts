@@ -1,27 +1,12 @@
 import * as cheerio from "cheerio";
 import { getContext } from "hono/context-storage";
 
-type Response =
-  | {
-    errors: {
-      message: string;
-      path: string[];
-    }[];
-    data: {
-      title: null;
-    };
-  }
-  | {
-    errors: undefined;
-    data: {
-      title: {
-        id: string;
-        type: "tvSeries" | "movie";
-        start_year: number;
-        primary_title: string;
-      };
-    };
-  };
+type Response = {
+  id: string;
+  type: "tvSeries" | "movie";
+  startYear: number;
+  primaryTitle: string;
+};
 
 const creditMap: Record<string, string> = {
   cast: "actor",
@@ -39,25 +24,7 @@ export default async function getImdb(id: string) {
     return JSON.parse(data) as Response;
   }
 
-  const response = await fetch("https://graph.imdbapi.dev/v1", {
-    method: "POST",
-    headers: {
-      "Content-Type": " application/json",
-    },
-    body: JSON.stringify({
-      query: `
-        query {
-          title(id: "${id}") {
-            id
-            type
-            start_year
-            primary_title
-          }
-        }
-      `.trim(),
-    }),
-  });
-
+  const response = await fetch(`https://api.imdbapi.dev/titles/${id}`);
   const apiData = await response.json<Response>();
   await kv.put(id, JSON.stringify(apiData));
   return apiData;
@@ -94,7 +61,8 @@ export async function getImdbList(url: string, type: "movie" | "series") {
           ? item.releaseYear.year
           : `${item.releaseYear.year}-${item.releaseYear.endYear ?? ""}`,
         imdbRating: String(item.ratingsSummary.aggregateRating),
-        runtime: type === "movie" ? `${item.runtime.seconds / 60} min` : undefined,
+        runtime:
+          type === "movie" ? `${item.runtime.seconds / 60} min` : undefined,
         cast: links
           .filter((link) => link.category === "actor")
           .map((link) => link.name),

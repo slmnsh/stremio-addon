@@ -31,12 +31,6 @@ export const manifest = {
 const app = new Hono<{ Bindings: CloudflareBindings }>();
 
 app.use(contextStorage());
-app.use(
-  cache({
-    cacheName: "stremio-cache",
-    cacheControl: "max-age=3600",
-  }),
-);
 app.use(timing());
 app.use(
   cors({
